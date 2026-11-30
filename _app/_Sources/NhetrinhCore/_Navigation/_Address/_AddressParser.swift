@@ -1,4 +1,5 @@
 import Foundation
+import Network
 
 /// Address bar input -> URL. Anything that does not look like a URL becomes a search.
 public enum AddressParser {
@@ -10,8 +11,12 @@ public enum AddressParser {
         guard !text.isEmpty else { return nil }
         if text.contains("://"), let u = URL(string: text) { return u }
         let looksLikeHost = !text.contains(" ")
-            && (text.contains(".") || text.hasPrefix("localhost"))
-        if looksLikeHost, let u = URL(string: "https://" + text) { return u }
+            && (text.contains(".") || text.hasPrefix("localhost") || text.hasPrefix("["))
+        if looksLikeHost, let plain = URL(string: "http://" + text), let host = plain.host {
+            let name = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+            let local = name == "localhost" || IPv4Address(name) != nil || IPv6Address(name) != nil
+            return local ? plain : URL(string: "https://" + text)
+        }
         let q = text.addingPercentEncoding(withAllowedCharacters: queryValueAllowed) ?? text
         return URL(string: engine.template + q)
     }

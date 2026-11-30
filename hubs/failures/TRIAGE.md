@@ -40,6 +40,7 @@ One row per failure reason (`NT-<FAM>-*`) and tool gap (`NT-TG-*`). Bugs are in 
 | NT-GAT-013 | self-test | `aDownloadIsPartialUntilDoneThenQuarantined` | OBSERVED | A wait on a clock, or two reads of one folder? Wait for the event (the row's rename), read once |
 | NT-GAT-014 | readback | `the save at quit is not version 2` | OBSERVED | Does a step pin a number the app writes? Read it from the app's constant (`TreeSession.version`) |
 | NT-GAT-015 | readback | `R2 FAIL` agreement 90 % (13:19), 80 % (13:57), build c751b08 | OBSERVED | Neighbours in the ring on a 20 pt Dock? R2 now reads only the item's own frame; the FAIL line names item and capture |
+| NT-GAT-016 | self-test | `error: fatalError` | OPEN | Retain the first fatal line and nearby test output; test name and underlying message not proven |
 | NT-PRF-001 | readback | `R8 ... app 60.0 MB (max 40)` | FIXED | `footprint -p`: a large `CG Image` row? The runtime Dock icon must be at most 256 px |
 | NT-PRF-002 | development | `com.apple.WebKit.GPU above 40 MB` | OPEN | A 1-3 s GPU burst of ~100 MB? R8: median total of 9, a rise in the last 4, the highest app sample |
 | NT-PRF-003 | development | `anIconOfHugePixelSizeIsRefusedBeforeItIsDecoded` | OBSERVED | A small icon file of huge pixel size? `Favicons.fits` reads the size before any decode |
@@ -61,5 +62,6 @@ One row per failure reason (`NT-<FAM>-*`) and tool gap (`NT-TG-*`). Bugs are in 
 | NT-NAV-011 | development | `isRunning(entry)` | OBSERVED | A cancel while the name is chosen? P5-FIX-1 (p5/review) |
 | NT-NAV-012 | development | `sameFileIgnoresCaseAndNormalization` | OBSERVED | Two spellings of one name? P5-FIX-1 (p5/review) |
 | NT-NAV-013 | readback | `aDownloadSaysWhereItCameFrom` | OBSERVED | Finder's "Where from" blank? Is `com.apple.metadata:kMDItemWhereFroms` on the file? The quarantine drops its URLs on this macOS (P5-FIX-2) |
+| NT-NAV-014 | headmate | `https://127.0.0.1:5343/` | OBSERVED | Does a scheme-free IP or localhost get HTTPS? `AddressParser.url` must choose HTTP for local hosts |
 | NT-BLD-005 | headmate | `NSURLErrorDomain -1022` | OBSERVED | No `NSAppTransportSecurity` in the built Info.plist? ATS refuses plain http but localhost and IP addresses (unqualified and `.local` names too: recalled, not proven) |
 | NT-BLD-006 | development | `keychain status -25293` | OBSERVED | A Keychain item made by another signature? Was the build signed ad hoc (`_build.sh` prints it)? Sign with the local identity; interaction off, a refused delete empties the item; ad hoc and signed on their own accounts, a refused read stops that run's quit (`kept 0 of`) |
