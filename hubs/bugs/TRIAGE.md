@@ -37,3 +37,4 @@ Grep the signature in the report or log.
 | NT-BUG-031 | headmate | `Open With on a .pdf does not list nhetrinh` | OBSERVED | Does Info.plist claim `com.adobe.pdf` (`CFBundleDocumentTypes`, `browser_claims` in `_build.sh`)? |
 | NT-BUG-032 | headmate | `a click on the user's picture shows nothing` | NOT_A_BUG | Console errors on the click? Does Safari open it? A frame asking for storage access? |
 | NT-BUG-033 | headmate | `https://127.0.0.1:5343/` | OBSERVED | A scheme-free local address must parse as HTTP (NT-NAV-014); explicit HTTPS should show an error page |
+| NT-BUG-034 | readback | `switch off: ... the page read "session: readback"` | OPEN | Sign-in back after Quit with the switch off? Rerun R51 with the screen on; then read the keeper's counts |
