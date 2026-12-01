@@ -35,3 +35,20 @@ func toggleStepNamesEveryButtonOverTheTrafficLights(state: ProbeState, wrong: [S
     #expect(ToggleStep.buttons == ["Toggle Sidebar", "Back"])
     #expect(ToggleStep.step.id == "R48")
 }
+
+/// NT-GAT-017: a toggle that did not land is FAIL with the screen on, NOT READ BACK with it locked or asleep (the
+/// animation may not run then), and nothing when it landed.
+@Test(arguments: [
+    (100.0, true, nil, "none"), (0.0, false, nil, "none"),
+    (100.0, false, nil, "fail"), (100.0, false, "the screen is locked", "not read back"),
+] as [(Double, Bool, String?, String)])
+func aToggleThatDidNotLandWithTheScreenOffIsNotReadBack(width: Double, shown: Bool, screen: String?,
+                                                         wanted: String) {
+    let verdict: String
+    switch ToggleStep.missed("the toolbar's toggle", width: width, shown: shown, screen: screen) {
+    case nil: verdict = "none"
+    case .fail?: verdict = "fail"
+    case .cannotDrive?: verdict = "not read back"
+    }
+    #expect(verdict == wanted)
+}

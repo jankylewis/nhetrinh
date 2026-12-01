@@ -38,6 +38,11 @@ enum Focus {
         return states.joined(separator: " and ") + ": macOS hides every window (read back with the screen on)"
     }
 
+    /// The screen note for now (nil when the screen is on and unlocked).
+    static func screenNow() -> String? {
+        screenNote(locked: screenLocked(), asleep: CGDisplayIsAsleep(CGMainDisplayID()) != 0)
+    }
+
     private static func screenLocked() -> Bool {
         let session = CGSessionCopyCurrentDictionary() as? [String: Any]
         return (session?["CGSSessionScreenIsLocked"] as? Bool) ?? false

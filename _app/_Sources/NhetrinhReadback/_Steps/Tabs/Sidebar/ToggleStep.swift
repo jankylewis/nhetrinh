@@ -50,7 +50,16 @@ enum ToggleStep {
         try app.act(request, action)
         waitUntil(5) { (try? app.state()).map { ($0.sidebarWidth > 0) == shown } == true }
         let width = try app.state().sidebarWidth
-        try expect((width > 0) == shown, "\(action): after 5 s the sidebar is \(width > 0 ? "shown" : "hidden"), "
-                   + "not \(shown ? "shown" : "hidden")")
+        if let missed = missed(action, width: width, shown: shown, screen: Focus.screenNow()) { throw missed }
+    }
+
+    /// Why the toggle did not land, or nil: FAIL with the screen on; with it locked or asleep NOT READ BACK, as
+    /// the collapse animation may not run then (NT-GAT-017: `cd9b848` failed R48 so, after passing it).
+    static func missed(_ action: String, width: Double, shown: Bool, screen: String?) -> StepError? {
+        guard (width > 0) != shown else { return nil }
+        let seen = "\(action): after 5 s the sidebar is \(width > 0 ? "shown" : "hidden"), "
+            + "not \(shown ? "shown" : "hidden")"
+        guard let screen else { return .fail(seen) }
+        return .cannotDrive("\(seen); \(screen): not read back")
     }
 }

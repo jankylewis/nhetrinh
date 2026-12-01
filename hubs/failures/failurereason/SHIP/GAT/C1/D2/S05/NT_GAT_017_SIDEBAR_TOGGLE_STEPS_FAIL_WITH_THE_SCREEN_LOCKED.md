@@ -11,7 +11,7 @@ source: `_app/_Sources/_Nhetrinh/_Browser/_Window/Chrome/BrowserWindowController
 source: `_app/_Sources/NhetrinhReadback/_Steps/Tabs/Sidebar/ToggleStep.swift:47`
 observed: R48 and R50 FAIL 2 of 2 each (full run and a rerun), the screen locked and the display asleep.
   Both passed on 2026-11-22 (`_PLAN.md` P8/P11 rows); the same run's R26a, R26b said the screen was locked.
-links: fix=no lesson=no evidence=no toolgap=none
+links: fix=yes lesson=no evidence=no toolgap=none
 
 ## What is known
 
@@ -29,6 +29,15 @@ web view's frame: not read"): that build's probe has no frame fields, so it says
 
 Rerun R48 and R50 with the screen on. If they pass, this is a readback condition: make the steps say NOT READ
 BACK when the screen is locked, as R26a and R26b do. If they fail, it is an app bug to open.
+
+## Changed 2026-12-01 18:30
+
+`ToggleStep.missed`: a toggle that did not land is NOT READ BACK when the screen is locked or the display asleep
+(`Focus.screenNow`, as R26a and R26b), FAIL otherwise. Test `aToggleThatDidNotLandWithTheScreenOffIsNotReadBack`
+red first (no `missed`), green, and a mutation (FAIL when locked) turned it red. On the installed app, screen
+locked: R48 NOT READ BACK; R50 alone NOT READ BACK 2 of 2. R50 right after R48 in one run read
+"the sidebar's or the web view's frame: not read": R48's toggle, stopped halfway, leaves the sidebar for R50.
+Still OPEN: no screen-on run yet.
 
 ## Same run
 
