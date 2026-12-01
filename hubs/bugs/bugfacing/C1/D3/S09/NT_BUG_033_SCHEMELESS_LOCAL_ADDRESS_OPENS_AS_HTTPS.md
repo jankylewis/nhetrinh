@@ -48,4 +48,12 @@ Read back: R56 PASS on the installed `47986ea` and on the `47986ea+` (p11/histor
 typed without a scheme loaded "nhetrinh test 5" at `http://127.0.0.1:<port>/page/5`. Not run red (the build
 before the fix is not kept).
 
+## The white page (part b), 2026-12-01
+
+Not reproduced, cause not proven. `TLSFailureTests` uses a server that answers and closes at once: the error page
+shows. Candidate: the local dev server held the TLS connection without an answer, so WebKit waited for its load
+timeout (a white page, a partly filled bar) before any error. Check next time with the server up:
+`curl -sk -m 70 -o /dev/null -w '%{time_total} %{errormsg}' https://127.0.0.1:<port>/` (long = it holds).
+On 2026-12-01 the server was down (`curl` exit 7), so it was not measured.
+
 The fix is on this branch, not on `master`; status stays OBSERVED until merge and readback.
