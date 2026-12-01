@@ -80,6 +80,10 @@ public struct ProbeState: Equatable, Sendable {
     /// P11-HISTORY: the address bar's dropdown rows as they read ("title — url"; [] when closed), the chosen one.
     public var suggestions: [String] = []
     public var suggestionChosen: Int?
+    /// NT-FEAT-064: each sidebar row's tooltip ("" for a group). NT-BUG-030: the lines the address needs at the
+    /// field's width (1 = one line; 0 = not read).
+    public var rowTips: [String] = []
+    public var addressLines = 0
 
     public init() {}
 }

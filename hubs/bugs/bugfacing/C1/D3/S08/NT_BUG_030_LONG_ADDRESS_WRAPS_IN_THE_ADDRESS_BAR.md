@@ -31,7 +31,9 @@ address measured two lines high in the field's width.
 - Test: `aLongAddressStaysOnOneLine` (60 and 500 characters; red before the fix, red again with the three lines
   removed: mutation check).
 
-Not read back on the installed app yet.
+Read back: R58 PASS on the installed `47986ea+` (p11/history with NT-READBACK-1), 2026-12-01 18:00: a 500-character address needs 1 line at the field's width. R58 red: FAIL on
+the installed `47986ea` ("needs 0 lines"): that build had no probe field for it, so the red proves the step can
+fail, not the bug itself (the unit test `aLongAddressStaysOnOneLine` was red on the bug).
 
 Status OBSERVED, not FIXED (2026-11-27): the fix is on a branch, not on `master` yet (`hubs/_SCHEMA.md`).
 It becomes FIXED at the merge to `master`.

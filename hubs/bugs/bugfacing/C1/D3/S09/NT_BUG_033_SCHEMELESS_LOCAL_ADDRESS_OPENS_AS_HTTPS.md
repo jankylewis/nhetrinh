@@ -44,4 +44,8 @@ The installed app was not started or read back, so its exact failure state remai
 Gates: `python3 _app/scripts/conventions/_check.py` returned `conventions: 600 files, 0 violations`.
 `nice -n 10 _app/scripts/test.sh` returned `Test run with 262 tests in 8 suites passed` (exit 0).
 
+Read back: R56 PASS on the installed `47986ea` and on the `47986ea+` (p11/history with NT-READBACK-1), 2026-12-01 18:00: `127.0.0.1:<port>/page/5`
+typed without a scheme loaded "nhetrinh test 5" at `http://127.0.0.1:<port>/page/5`. Not run red (the build
+before the fix is not kept).
+
 The fix is on this branch, not on `master`; status stays OBSERVED until merge and readback.

@@ -21,3 +21,4 @@ Actual: the headmate saw no dropdown. The installed app has not been read back a
 
 The earlier app kept only each tab's back and forward list; it had no page history store or address suggestions.
 The P11-HISTORY code adds both; live behavior is not proven until R54 runs on the installed app.
+Read back: R54 PASS on the installed `47986ea+` (p11/history with NT-READBACK-1), 2026-12-01 18:00: "history alp" typed showed the visited page first; ↓, Return opened it.

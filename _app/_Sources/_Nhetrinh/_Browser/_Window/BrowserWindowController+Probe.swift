@@ -70,6 +70,7 @@ extension BrowserWindowController {
         readDownloads(into: &state)
         readFonts(into: &state)
         readSuggestions(into: &state)
+        readTips(into: &state)
         return state
     }
 

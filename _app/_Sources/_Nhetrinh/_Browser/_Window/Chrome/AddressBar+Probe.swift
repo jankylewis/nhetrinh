@@ -42,4 +42,18 @@ extension BrowserWindowController {
         state.suggestions = list.isOpen ? list.shownRows : []
         state.suggestionChosen = list.isOpen ? list.chosen : nil
     }
+
+    /// NT-READBACK-1: each sidebar row's tooltip as the pointer would show it ("" for a group row, NT-FEAT-064), and
+    /// the lines the address needs at the field's own width (NT-BUG-030: 1 = one line).
+    func readTips(into state: inout ProbeState) {
+        let table = sidebar.table
+        state.rowTips = (0..<table.numberOfRows).map {
+            (table.view(atColumn: 0, row: $0, makeIfNecessary: true) as? TabRowView)?.toolTip ?? ""
+        }
+        guard let cell = toolbar.address.cell else { return }
+        let width = toolbar.address.bounds.width
+        let fit = cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: width, height: 10_000)).height
+        let line = cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: 10_000, height: 10_000)).height
+        state.addressLines = line > 0 ? Int((fit / line).rounded()) : 0
+    }
 }

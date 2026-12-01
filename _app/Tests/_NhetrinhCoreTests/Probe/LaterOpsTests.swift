@@ -112,3 +112,12 @@ func suggestionsRoundTrip(rows: [String], chosen: Int?) throws {
     #expect(try ProbeCodec.decodeResponse(ProbeCodec.encode(ProbeResponse.state(state))) == .state(state))
     #expect(try ProbeCodec.decodeResponse(#"{"op":"state","state":{}}"#) == .state(ProbeState()))
 }
+
+/// NT-READBACK-1: the sidebar rows' tooltips (NT-FEAT-064) and the address field's line count (NT-BUG-030).
+@Test(arguments: [([], 0), (["t1\nhttps://example.com/a", ""], 1)] as [([String], Int)])
+func rowTipsAndAddressLinesRoundTrip(tips: [String], lines: Int) throws {
+    var state = ProbeState()
+    state.rowTips = tips
+    state.addressLines = lines
+    #expect(try ProbeCodec.decodeResponse(ProbeCodec.encode(ProbeResponse.state(state))) == .state(state))
+}
