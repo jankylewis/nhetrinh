@@ -41,6 +41,7 @@ One row per failure reason (`NT-<FAM>-*`) and tool gap (`NT-TG-*`). Bugs are in 
 | NT-GAT-014 | readback | `the save at quit is not version 2` | OBSERVED | Does a step pin a number the app writes? Read it from the app's constant (`TreeSession.version`) |
 | NT-GAT-015 | readback | `R2 FAIL` agreement 90 % (13:19), 80 % (13:57), build c751b08 | OBSERVED | Neighbours in the ring on a 20 pt Dock? R2 now reads only the item's own frame; the FAIL line names item and capture |
 | NT-GAT-016 | self-test | `error: fatalError` | OPEN | Retain the first fatal line and nearby test output; test name and underlying message not proven |
+| NT-GAT-017 | readback | `after 5 s the sidebar is shown, not hidden` | OPEN | R48/R50 with the screen locked? Rerun with the screen on; then on `cd9b848` |
 | NT-PRF-001 | readback | `R8 ... app 60.0 MB (max 40)` | FIXED | `footprint -p`: a large `CG Image` row? The runtime Dock icon must be at most 256 px |
 | NT-PRF-002 | development | `com.apple.WebKit.GPU above 40 MB` | OPEN | A 1-3 s GPU burst of ~100 MB? R8: median total of 9, a rise in the last 4, the highest app sample |
 | NT-PRF-003 | development | `anIconOfHugePixelSizeIsRefusedBeforeItIsDecoded` | OBSERVED | A small icon file of huge pixel size? `Favicons.fits` reads the size before any decode |

@@ -31,8 +31,6 @@ A user who reopens a page that sets a cookie gets it again: normal web behavior.
   off. So the cookie came back some other way, or the switch was not off at quit. Not proven which.
 - The app's `Logger` lines do not show in `log show` (info level not kept); `log stream --level info` shows them.
 
-## Same run, same condition
+## Same run
 
-R48 and R50 (sidebar toggle) FAIL 2 of 2: after 5 s the sidebar is still shown. The toggle is animated
-(`animator().isCollapsed`); with the display asleep the animation may not run. Not proven. R18 FAIL 1 of 2
-(Stop: loading still true), PASS on the rerun: a flake, cause not proven.
+R48, R50 and R18: `NT-GAT-017`.
