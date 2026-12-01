@@ -2,7 +2,7 @@
 
 id: NT-BUG-034
 family: TAB
-status: OPEN
+status: NOT_A_BUG
 date: 2026-12-01
 found_by: readback (R51, full readback of `p11/history` on the installed `47986ea+`, 2026-12-01 18:05)
 signature: R51 FAIL: switch off: after Quit and a launch the page read "session: readback", not "session: none"
@@ -10,7 +10,16 @@ source: `_app/_Sources/NhetrinhReadback/_Steps/Tabs/Tools/Hub/RememberStep.swift
 source: `_app/_Sources/NhetrinhCore/Prefs/SignIns/SignInKeeper.swift:26`
 observed: R51 FAIL 3 of 3 runs on 2026-12-01 (full run, rerun on `47986ea+`, one run on `cd9b848`). The
   switch-on half passed each time; only the switch-off half fails.
-links: fix=no lesson=no evidence=no toolgap=none
+links: fix=yes lesson=no evidence=no toolgap=none
+
+## Verdict (2026-12-01 18:22): a readback step defect, not an app bug
+
+The step left the tab on `/cookie/session`, the page that SETS the cookie. At launch nhetrinh restores the tab
+and reloads that page (as it should), which set the cookie again before the step read it: a race.
+Proof, with the app's log streamed (`/usr/bin/log stream --level info`, counts only): the switch-off launch
+logged `off, restored 0`, yet the page read the cookie. Fix in `RememberStep.swift`: the tab goes to `/page/5`
+before Quit. Before: R51 PASS 1 of 5; after: PASS 5 of 5 (screen still locked), the last quit `kept 0`.
+A user who reopens a page that sets a cookie gets it again: normal web behavior.
 
 ## What is known
 
@@ -20,17 +29,7 @@ links: fix=no lesson=no evidence=no toolgap=none
   2026-11-22 it was not proven either way.
 - `SignInKeeper.launch` forgets the item and restores 0 when the switch is off; `quit` deletes the item when
   off. So the cookie came back some other way, or the switch was not off at quit. Not proven which.
-- The app's `Logger` lines did not show in `log show` (info level not kept): the counts were not read.
-
-## Mechanism
-
-Not proven. Candidates to rule out: the locked screen (the Settings Hub's switch set but the prefs not read at
-quit), WebKit keeping the session cookie in its website data, a Keychain item left from an earlier run.
-
-## Next
-
-Rerun R51 with the screen on. If it passes, record the locked screen as the condition (a readback limit, not a
-user bug). If it fails, read the keeper's counts (enable the log's info level) before any fix.
+- The app's `Logger` lines do not show in `log show` (info level not kept); `log stream --level info` shows them.
 
 ## Same run, same condition
 

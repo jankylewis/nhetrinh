@@ -31,6 +31,9 @@ enum RememberStep {
     /// The session cookie set, Quit, a launch, then what the read page shows.
     private static func roundTrip(_ app: AppSession) throws -> String {
         try ToolSteps.open(app, "/cookie/session", title: ToolPages.sessionSetTitle)
+        // NT-BUG-034: the tab restored at launch reloads its page; left on the setting page, that reload set the
+        // cookie again and the switch-off half read it (a race: 4 of 5 runs FAIL on 2026-12-01).
+        try ToolSteps.open(app, "/page/5", title: TestPageContent.title(page: 5))
         try app.act(.menu(["nhetrinh", "Quit nhetrinh"]), "nhetrinh > Quit nhetrinh")
         try expect(app.waitForEnd(10), "nhetrinh > Quit nhetrinh: the app still runs after 10 s")
         try app.launch(probe: true)
