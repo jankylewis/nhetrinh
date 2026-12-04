@@ -38,4 +38,4 @@ Grep the signature in the report or log.
 | NT-BUG-032 | headmate | `a click on the user's picture shows nothing` | NOT_A_BUG | Console errors on the click? Does Safari open it? A frame asking for storage access? |
 | NT-BUG-033 | headmate | `https://127.0.0.1:5343/` | OBSERVED | A scheme-free local address must parse as HTTP (NT-NAV-014); explicit HTTPS should show an error page |
 | NT-BUG-034 | readback | `switch off: ... the page read "session: readback"` | NOT_A_BUG | Sign-in back after Quit with the switch off? Does the restored tab reload a page that sets it? Stream the counts |
-| NT-BUG-035 | headmate | `link opens as a tab, window stays minimized` | OPEN | A link from another app while minimized or hidden? Does `openIncoming` deminiaturize and bring the window to the front? |
+| NT-BUG-035 | headmate | `link opens as a tab, window stays minimized` | OBSERVED | A link from another app while minimized or hidden? Does `openIncoming` deminiaturize and bring the window to the front? |

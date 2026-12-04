@@ -15,6 +15,8 @@ protocol Presenter: AnyObject {
     func end(_ sheet: NSWindow, on window: NSWindow, _ code: NSApplication.ModalResponse)
     /// The sheet shown on `window` (the first, when more wait).
     func sheet(on window: NSWindow) -> NSWindow?
+    /// NT-BUG-035: a link from another app brings `window` back: out of the Dock, the app no longer hidden.
+    func restore(_ window: NSWindow)
 }
 
 @MainActor
@@ -45,6 +47,13 @@ final class AppKitScreen: Presenter {
     }
 
     func sheet(on window: NSWindow) -> NSWindow? { window.attachedSheet }
+
+    /// Only what keeps the window out of sight: the focus stays as macOS gives it (`open -g` keeps nhetrinh
+    /// in the background, D18).
+    func restore(_ window: NSWindow) {
+        if NSApp.isHidden { NSApp.unhide(nil) }
+        if window.isMiniaturized { window.deminiaturize(nil) }
+    }
 }
 
 /// Before a launch: no window or sheet is ordered on screen. A held alert's buttons answer it with the
@@ -59,6 +68,8 @@ final class HeldScreen: NSObject, Presenter {
     }
 
     private var shown: Set<ObjectIdentifier> = []
+    /// The windows a link asked to bring back, in order (NT-BUG-035).
+    private(set) var restored: [ObjectIdentifier] = []
     private var held: [Held] = []
 
     func show(_ controller: NSWindowController) {
@@ -109,4 +120,6 @@ final class HeldScreen: NSObject, Presenter {
     func sheet(on window: NSWindow) -> NSWindow? {
         held.first { $0.parent === window }?.sheet
     }
+
+    func restore(_ window: NSWindow) { restored.append(ObjectIdentifier(window)) }
 }

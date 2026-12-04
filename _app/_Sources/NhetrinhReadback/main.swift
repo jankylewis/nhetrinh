@@ -45,7 +45,7 @@ let allSteps = BaseSteps.all + LifecycleSteps.all + SidebarSteps.all + BasicStep
     + [LoadSteps.plainHTTPStep]  // P8-ATS-1: R52 (R51 is P9's)
     + [HistoryStep.step]  // P11-HISTORY: R54 (R53 is P10's)
     + [LocalPageStep.step]  // NT-BUG-027: R55
-    + ReportedSteps.all  // NT-READBACK-1: R56-R59
+    + ReportedSteps.all  // NT-READBACK-1: R56-R60
 let options: Options
 do {
     options = try Options(CommandLine.arguments, known: Set(allSteps.map(\.id)))

@@ -3,14 +3,31 @@ import NhetrinhCore
 import UniformTypeIdentifiers
 
 /// NT-READBACK-1 (2026-12-01): what the headmate reported, checked in the installed app as a user meets it.
-/// R56 NT-BUG-033, R57 NT-FEAT-064, R58 NT-BUG-030, R59 NT-BUG-031.
+/// R56 NT-BUG-033, R57 NT-FEAT-064, R58 NT-BUG-030, R59 NT-BUG-031, R60 NT-BUG-035.
 enum ReportedSteps {
     static let all: [Step] = [
         Step(id: "R56", name: "a local address typed without a scheme opens over http", run: localWithoutScheme),
         Step(id: "R57", name: "a tab's row shows its title and full address as its tooltip", run: rowTooltip),
         Step(id: "R58", name: "a 500-character address stays on one line in the address bar", run: longAddress),
         Step(id: "R59", name: "Open With on a .pdf lists nhetrinh", run: pdfOpenWith),
+        Step(id: "R60", name: "a link from another app brings the minimized window back", run: linkRestores),
     ]
+
+    /// R60 (NT-BUG-035): Window > Minimize, then a link handed over as another app does: the window comes back
+    /// from the Dock and the link is its new tab.
+    static func linkRestores(_ app: AppSession) throws -> String {
+        try ToolSteps.fresh(app)
+        try app.act(.window("Minimize"), "Window > Minimize")
+        _ = try ToolSteps.until(app, within: 5, { $0.minimized }, else: { _ in "Window > Minimize: not minimized" })
+        let url = try LifecycleSteps.pages().url("/page/5")
+        let status = try IncomingStep.open(url)
+        guard status == 0 else { throw StepError.cannotDrive("open -g -b exited \(status)") }
+        let state = try ToolSteps.until(app, within: 10, { !$0.minimized && $0.address == url }, else: {
+            "a link from another app: minimized \($0.minimized), the address \"\($0.address)\""
+        })
+        return "minimized, then \(url) handed over: the window is back (minimized \(state.minimized)), "
+            + "shown \(state.windowShown), the tab shows the link"
+    }
 
     /// R56: `127.0.0.1:<port>/page/5` typed, Return: the page loads and the address reads `http://`.
     static func localWithoutScheme(_ app: AppSession) throws -> String {

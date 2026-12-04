@@ -47,4 +47,24 @@ struct IncomingTests {
         let type = try await webView.evaluateJavaScript("document.contentType") as? String
         #expect(browser.tabs.count == 2 && webView.url == file && type == "application/pdf", "type \(type ?? "-")")
     }
+
+    /// NT-BUG-035 (found_by: headmate): a link from another app while the window sits minimized in the Dock (or
+    /// the app is hidden) opened a tab, but the window stayed in the Dock. Each link asks the screen to restore
+    /// the window; the launched app's screen deminiaturizes it and unhides the app (`AppKitScreen.restore`).
+    @Test(arguments: [1, 3])
+    func aLinkFromAnotherAppRestoresTheWindow(count: Int) throws {
+        _ = NSApplication.shared
+        let screen = HeldScreen()
+        let before = Screen.presenter
+        Screen.presenter = screen
+        defer { Screen.presenter = before }
+        let browser = BrowserWindowController()
+        defer { browser.closeAfterTest() }
+        browser.tabs = [Tab(url: nil, title: "t1")]
+        browser.selected = 0
+        browser.openIncoming((1...count).compactMap { URL(string: "http://127.0.0.1:9/link\($0)") })
+        let window = try #require(browser.window)
+        #expect(screen.restored == [ObjectIdentifier(window)])
+    }
 }
+

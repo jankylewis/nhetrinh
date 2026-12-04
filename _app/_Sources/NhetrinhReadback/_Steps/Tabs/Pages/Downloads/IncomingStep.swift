@@ -27,7 +27,8 @@ enum IncomingStep {
             + "the new tab shows \(url)"
     }
 
-    private static func open(_ url: String) throws -> Int32 {
+    /// The link handed over as another app does, in the background: `open -g -b <bundle id> <url>` (D18).
+    static func open(_ url: String) throws -> Int32 {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
         process.arguments = ["-g", "-b", DownloadSteps.bundleId, url]

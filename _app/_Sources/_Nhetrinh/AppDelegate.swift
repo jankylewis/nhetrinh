@@ -46,7 +46,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         startProbe(if: env, browser)
     }
 
-    /// A link another app hands to nhetrinh (P5): a new tab. macOS brings the app forward itself.
+    /// A link another app hands to nhetrinh (P5): a new tab. macOS makes the app active; `openIncoming` brings
+    /// a minimized window back and unhides the app (NT-BUG-035).
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let browser else { return incoming.append(contentsOf: urls) }
         browser.openIncoming(urls)

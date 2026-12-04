@@ -55,6 +55,7 @@ extension BrowserWindowController {
         // At the root's end, the folders stay (P7); added unloaded, only the last is shown and loads (F3).
         web.forEach { tree.insert(Tab(url: $0), atFlat: tabs.count) }
         select(tabs.count - 1)
+        if let window { Screen.presenter.restore(window) }  // NT-BUG-035: out of the Dock, not left hidden
     }
 
     func wireDownloads() {
