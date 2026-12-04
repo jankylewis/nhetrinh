@@ -3,7 +3,7 @@ import NhetrinhCore
 import UniformTypeIdentifiers
 
 /// NT-READBACK-1 (2026-12-01): what the headmate reported, checked in the installed app as a user meets it.
-/// R56 NT-BUG-033, R57 NT-FEAT-064, R58 NT-BUG-030, R59 NT-BUG-031, R60 NT-BUG-035.
+/// R56 NT-BUG-033, R57 NT-FEAT-064, R58 NT-BUG-030, R59 NT-BUG-031, R60-R62 NT-BUG-035.
 enum ReportedSteps {
     static let all: [Step] = [
         Step(id: "R56", name: "a local address typed without a scheme opens over http", run: localWithoutScheme),
@@ -11,12 +11,42 @@ enum ReportedSteps {
         Step(id: "R58", name: "a 500-character address stays on one line in the address bar", run: longAddress),
         Step(id: "R59", name: "Open With on a .pdf lists nhetrinh", run: pdfOpenWith),
         Step(id: "R60", name: "a link from another app brings the minimized window back", run: linkRestores),
+        Step(id: "R61", name: "a link from another app shows the hidden app (⌘H)", run: linkUnhides),
+        Step(id: "R62", name: "a link from another app starts nhetrinh and shows the link", run: linkStarts),
     ]
+
+    /// R61 (NT-BUG-035 family): the app hidden as ⌘H hides it, then a link handed over: the window shows again.
+    static func linkUnhides(_ app: AppSession) throws -> String {
+        try ToolSteps.fresh(app)
+        try IncomingStep.onlyOurs(app)
+        try app.act(.window("Hide"), "nhetrinh > Hide (⌘H)")
+        _ = try ToolSteps.until(app, within: 5, { !$0.windowShown }, else: { _ in "⌘H: the window is still shown" })
+        let url = try LifecycleSteps.pages().url("/page/5")
+        guard try IncomingStep.open(url) == 0 else { throw StepError.cannotDrive("open -g -b failed") }
+        _ = try ToolSteps.until(app, within: 10, { $0.windowShown && $0.address == url }, else: {
+            "a link to the hidden app: the window shown \($0.windowShown), the address \"\($0.address)\""
+        })
+        return "hidden (⌘H), then \(url) handed over: the window shows again, its tab shows the link"
+    }
+
+    /// R62 (NT-BUG-035 family): nhetrinh not running; a link starts it: the window shows with the link's tab.
+    static func linkStarts(_ app: AppSession) throws -> String {
+        app.quit()
+        try IncomingStep.onlyOurs(app)
+        guard LifecycleSteps.forgetSession() else { throw StepError.cannotDrive("the session could not be reset") }
+        let url = try LifecycleSteps.pages().url("/page/5")
+        try app.launch(probe: true, links: [URL(string: url)].compactMap { $0 })
+        let state = try ToolSteps.until(app, within: 15, { $0.windowShown && $0.address == url }, else: {
+            "started by a link: the window shown \($0.windowShown), the address \"\($0.address)\""
+        })
+        return "started by \(url): \(state.rows.count) tabs, the window shown, the link's tab selected"
+    }
 
     /// R60 (NT-BUG-035): Window > Minimize, then a link handed over as another app does: the window comes back
     /// from the Dock and the link is its new tab.
     static func linkRestores(_ app: AppSession) throws -> String {
         try ToolSteps.fresh(app)
+        try IncomingStep.onlyOurs(app)
         try app.act(.window("Minimize"), "Window > Minimize")
         _ = try ToolSteps.until(app, within: 5, { $0.minimized }, else: { _ in "Window > Minimize: not minimized" })
         let url = try LifecycleSteps.pages().url("/page/5")

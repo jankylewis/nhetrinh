@@ -77,10 +77,15 @@ extension BrowserWindowController {
     /// P8-MIN-1: a Window menu item's own action sent to this window, as the menu sends it to the key
     /// window: the readback starts the app without the focus (D18), so there is no key window.
     /// "Restore" brings the window back as a click on its Dock item does; it takes no focus.
+    /// "Hide" hides the app as nhetrinh > Hide (⌘H) does (NT-BUG-035 family).
     private func windowAnswer(_ item: String, menu: NSMenu?) -> ProbeResponse {
         guard let window else { return .failed("the browser window is gone") }
         if item == "Restore" {
             window.deminiaturize(nil)
+            return .done
+        }
+        if item == "Hide" {
+            NSApp.hide(nil)
             return .done
         }
         guard let entry = menu?.item(withTitle: "Window")?.submenu?.item(withTitle: item), let action = entry.action

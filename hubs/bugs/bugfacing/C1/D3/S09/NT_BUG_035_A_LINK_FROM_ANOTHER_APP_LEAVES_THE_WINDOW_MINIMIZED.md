@@ -33,6 +33,12 @@ keeps nhetrinh in the background, D18; a normal click: macOS makes the app activ
   restored), green with the call. Removing the call is the red state, so it doubles as the mutation check.
 - Readback R60 (new): Window > Minimize, then `open -g -b <bundle id> <url>`. On the installed `e05afbf`:
   FAIL "minimized true" (the bug, in the real app). On the installed `26d4207+`: PASS; R35 and R46 PASS too.
-- Not read back: the hidden app (⌘H) case.
+- Family (2026-12-04), every way a link reaches nhetrinh:
+  - Handoff: unit test `aPageHandedOffBringsTheWindowBack` (green; red with the restore call removed).
+  - R61 (new): hidden with ⌘H (probe `window("Hide")`), then a link: the window shows again. PASS. Not run red.
+  - R62 (new): nhetrinh not running, a link starts it: the window shows with the link's tab. PASS.
+  - R60 had no guard against a second nhetrinh (its link could reach the headmate's app): now shares R35's
+    `IncomingStep.onlyOurs`.
+  - Not read back: a window in another Space or full screen (needs the screen; not proven).
 
 Status OBSERVED: the fix is on `p11/history`, not on `master` yet.

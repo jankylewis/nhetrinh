@@ -111,4 +111,23 @@ struct LocalPageTests {
         #expect(browser.tabs.count == 2 && browser.tabs[1].url == activity.webpageURL)
         #expect(!AppDelegate.continueBrowsing(NSUserActivity(activityType: "x.other"), in: browser))
     }
+
+    /// NT-BUG-035 family: a page handed off from another device brings a minimized window back as a link does;
+    /// an activity that is not a web page opens nothing and brings nothing back.
+    @Test func aPageHandedOffBringsTheWindowBack() throws {
+        let screen = HeldScreen()
+        let before = Screen.presenter
+        Screen.presenter = screen
+        defer { Screen.presenter = before }
+        let browser = browser()
+        defer { browser.tabs.forEach { $0.unload() } }
+        #expect(!AppDelegate.continueBrowsing(NSUserActivity(activityType: "x.other"), in: browser))
+        #expect(screen.restored.isEmpty)
+        let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+        activity.webpageURL = URL(string: "http://127.0.0.1:9/handed-off")
+        #expect(AppDelegate.continueBrowsing(activity, in: browser))
+        let window = try #require(browser.window)
+        #expect(screen.restored == [ObjectIdentifier(window)])
+    }
 }
+

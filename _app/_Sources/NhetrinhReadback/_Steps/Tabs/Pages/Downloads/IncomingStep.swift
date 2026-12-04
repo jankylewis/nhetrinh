@@ -8,12 +8,7 @@ import NhetrinhCore
 enum IncomingStep {
     static func link(_ app: AppSession) throws -> String {
         try LifecycleSteps.freshStart(app)
-        let others = NSRunningApplication.runningApplications(withBundleIdentifier: DownloadSteps.bundleId)
-            .map(\.processIdentifier).filter { $0 != app.pid }
-        guard others.isEmpty else {
-            throw StepError.cannotDrive("another nhetrinh runs (pid \(others)): the link could reach it, not the "
-                + "readback's own instance")
-        }
+        try onlyOurs(app)
         let before = try app.state()
         let url = try LifecycleSteps.pages().url("/page/35")
         let status = try open(url)
@@ -25,6 +20,16 @@ enum IncomingStep {
                                         else: { "rows \(before.rows) -> \($0.rows); address \"\($0.address)\"" })
         return "open -g -b \(DownloadSteps.bundleId) \(url): rows \(before.rows.count) -> \(after.rows.count), "
             + "the new tab shows \(url)"
+    }
+
+    /// A link handed over goes to any running nhetrinh: only the readback's own instance may run (R35, R60).
+    static func onlyOurs(_ app: AppSession) throws {
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: DownloadSteps.bundleId)
+            .map(\.processIdentifier).filter { $0 != app.pid }
+        guard others.isEmpty else {
+            throw StepError.cannotDrive("another nhetrinh runs (pid \(others)): the link could reach it, not the "
+                + "readback's own instance")
+        }
     }
 
     /// The link handed over as another app does, in the background: `open -g -b <bundle id> <url>` (D18).

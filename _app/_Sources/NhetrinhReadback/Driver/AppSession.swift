@@ -31,8 +31,9 @@ final class AppSession {
 
     /// Start a fresh instance (the old one is quit first). `env` is added to the launch environment;
     /// `probe` adds `NHT_READBACK=1`, so the app answers the readback probe (D23). R8 never asks
-    /// for it: the budget is measured on a normal launch.
-    func launch(env: [String: String] = [:], probe: Bool = false) throws {
+    /// for it: the budget is measured on a normal launch. `links` start the app as another app's link
+    /// does when nhetrinh is not running (R62).
+    func launch(env: [String: String] = [:], probe: Bool = false, links: [URL] = []) throws {
         quit()
         let config = NSWorkspace.OpenConfiguration()
         config.createsNewApplicationInstance = true
@@ -41,10 +42,15 @@ final class AppSession {
         config.environment = base.merging(env) { _, new in new }
         let done = DispatchSemaphore(value: 0)
         var failure: Error?
-        NSWorkspace.shared.openApplication(at: appURL, configuration: config) { app, error in
+        let opened: (NSRunningApplication?, Error?) -> Void = { app, error in
             self.pid = app?.processIdentifier ?? 0
             failure = error
             done.signal()
+        }
+        if links.isEmpty {
+            NSWorkspace.shared.openApplication(at: appURL, configuration: config, completionHandler: opened)
+        } else {
+            NSWorkspace.shared.open(links, withApplicationAt: appURL, configuration: config, completionHandler: opened)
         }
         done.wait()
         if let failure { throw StepError.cannotDrive("launch failed: \(failure.localizedDescription)") }

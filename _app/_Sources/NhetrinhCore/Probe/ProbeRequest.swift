@@ -37,7 +37,8 @@ public enum ProbeRequest: Equatable, Sendable {
     /// The download row `row` (0 top) in the sidebar footer: "Cancel" pressed, or the row clicked
     /// ("Show in Finder") (P5).
     case download(row: Int, item: String)
-    /// The browser window: "Minimize" is Window > Minimize performed on it; "Restore" (P8-MIN-1).
+    /// The browser window: "Minimize" is Window > Minimize performed on it; "Restore" (P8-MIN-1);
+    /// "Hide" hides the app (⌘H).
     case window(String)
     /// P11-HISTORY (R54): `text` typed into the address field as a user types it (the field takes the focus of
     /// the window, the text replaces the field's), so the dropdown opens; nothing is submitted.
