@@ -41,4 +41,19 @@ struct GroupClickTests {
         browser.sidebar.doubleClick(row: 4)
         #expect(collapsed(browser) == [false, false, false, false])
     }
+
+    /// NT-BUG-036 (headmate): a drag over a closed group does not open it (the outline's spring-loading),
+    /// and a drop in the gap below it lands after it, not inside: t1 dropped below a closed Work goes after Work.
+    @Test func aDragKeepsAClosedGroupClosedAndDropsAfterIt() throws {
+        let browser = groupBrowser(collapsed: ["Work"])
+        defer { browser.closeAfterTest() }
+        let work = try #require(browser.sidebar.node(atRow: 1))
+        browser.sidebar.dragging = true
+        browser.sidebar.table.expandItem(work)
+        #expect(collapsed(browser) == [true, false, false, false])
+        #expect(browser.sidebar.drop(TabPath([0]), onto: work, at: 0))
+        browser.sidebar.dragging = false
+        #expect(groupState(browser).rows == ["Work", "t1", "t6"] && collapsed(browser).first == true)
+    }
 }
+

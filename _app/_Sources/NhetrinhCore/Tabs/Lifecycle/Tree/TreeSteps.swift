@@ -108,3 +108,13 @@ extension TreeSession {
         return kept
     }
 }
+
+extension TabPath {
+    /// Where a drop the sidebar proposes on this group lands (NT-BUG-036): `index` nil is the group's row
+    /// (its end). A closed group shows no children, so a place among them is the gap below its row: the drop
+    /// lands after the group, at its own level.
+    public func dropPlace(collapsed: Bool, at index: Int?) -> (into: [Int], at: Int?) {
+        guard collapsed, index != nil else { return (indexes, index) }
+        return (parent, last + 1)
+    }
+}

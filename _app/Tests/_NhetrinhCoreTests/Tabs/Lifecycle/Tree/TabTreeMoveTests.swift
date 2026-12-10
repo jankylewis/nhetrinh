@@ -122,3 +122,14 @@ func insertAfterFlatIndex(flat: Int, expected: [TabTree.Item]) {
     tree.insert(treeTab("n"), afterFlat: flat)
     #expect(tree.items == expected)
 }
+
+/// NT-BUG-036: a drop between a closed group's children (its gap, as the outline proposes it) lands after
+/// the group, at its level; an open group keeps the place; a drop on the group's row goes to its end.
+@Test(arguments: [
+    ([1], true, 0, [Int](), 2), ([1], false, 0, [1], 0), ([1], true, nil, [1], nil),
+    ([2, 0], true, 1, [2], 1), ([0], true, 3, [], 1),
+] as [([Int], Bool, Int?, [Int], Int?)])
+func aDropOnAClosedGroupLandsAfterIt(group: [Int], collapsed: Bool, index: Int?, into: [Int], at: Int?) {
+    let place = TabPath(group).dropPlace(collapsed: collapsed, at: index)
+    #expect(place.into == into && place.at == at)
+}
