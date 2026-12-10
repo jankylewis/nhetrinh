@@ -9,6 +9,7 @@ import NhetrinhCore
 /// these as a user does (no drag, D18).
 extension SidebarView {
     static let duplicateTab = "Duplicate Tab"
+    static let renameTab = "Rename Tab…"
     static let idleTab = "Put Tab to Idle"
     static let idleOtherTabs = "Put Other Tabs to Idle"
     static let newGroup = "New Group…"
@@ -53,6 +54,7 @@ extension SidebarView {
     private func tabItems(_ node: SidebarNode) -> [NSMenuItem] {
         let from = node.path
         var items = [
+            actionItem(Self.renameTab) { [weak self] in node.flat.map { self?.onAction?(.renameTab(flat: $0)) } },
             actionItem(Self.duplicateTab) { [weak self] in node.flat.map { self?.onDuplicate?($0) } },
             actionItem(Self.idleTab) { [weak self] in node.flat.map { self?.onIdle?($0, false) } },
             actionItem(Self.idleOtherTabs) { [weak self] in node.flat.map { self?.onIdle?($0, true) } },

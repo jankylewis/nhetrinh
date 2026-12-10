@@ -90,3 +90,18 @@ func emptySessionGivesAHomeTab(savedWithoutTabs: Bool) throws {
     #expect(session.tabs.map(\.url) == [home] && session.selectedIndex == 0)
     #expect(session.version == Session.currentVersion && !session.collapsed)
 }
+
+/// A tab's own name (NT-FEAT-065): typed text trimmed; empty or blank means "use the page's title" (nil).
+@Test(arguments: [("  Reviews ", "Reviews"), ("tên 🎵", "tên 🎵"), ("", nil), ("  \n ", nil)] as [(String, String?)])
+func aliasFromTypedText(typed: String, alias: String?) {
+    #expect(SessionTab.alias(from: typed) == alias)
+}
+
+/// The name survives a save; a file without one (every file before NT-FEAT-065) reads as no name.
+@Test(arguments: ["Reviews", nil] as [String?])
+func aliasSurvivesASave(alias: String?) throws {
+    let tab = SessionTab(url: home, title: "Page", alias: alias)
+    let bytes = try JSONEncoder().encode(tab)
+    #expect(try JSONDecoder().decode(SessionTab.self, from: bytes) == tab)
+    #expect(String(decoding: bytes, as: UTF8.self).contains("alias") == (alias != nil))
+}

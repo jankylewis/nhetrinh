@@ -17,6 +17,7 @@ extension BrowserWindowController {
         let source = tabs[index]
         let copy = Tab(url: source.webView?.url ?? source.url, title: source.title)
         copy.icon = source.icon
+        copy.alias = source.alias
         copy.savedState = source.webView?.interactionState ?? source.savedState
         tree.insert(copy, afterFlat: index)
         select(index + 1)

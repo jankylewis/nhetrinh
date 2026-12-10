@@ -24,7 +24,7 @@ extension BrowserWindowController {
         let inside = group.allTabs
         let first = inside.first.flatMap { tab in tabs.firstIndex { $0 === tab } } ?? 0
         let saved = Tree(items: group.items).compactMapTabs { tab in
-            tab.url.map { SessionTab(url: $0, title: tab.title) }
+            tab.saved
         }
         closedTabs.push(.group(ClosedGroup(group: TabFolder(name: group.name, collapsed: group.collapsed,
                                                             items: saved.items),
@@ -50,7 +50,7 @@ extension BrowserWindowController {
     /// Reopen Closed Tab of a group: back where it was, the groups on its path made again when gone; its
     /// first tab is selected.
     func reopenGroup(_ closed: ClosedGroup) {
-        let made = Tree(items: closed.group.items).compactMapTabs { Tab(url: $0.url, title: $0.title) }
+        let made = Tree(items: closed.group.items).compactMapTabs { Tab(saved: $0) }
         let group = TreeFolder(name: closed.group.name, collapsed: closed.group.collapsed, items: made.items)
         keepingSelection { tree.reinsert(.folder(group), at: closed.path, groups: closed.groups, recreate: true) }
         guard let first = made.allTabs.first, let index = tabs.firstIndex(where: { $0 === first }) else {
@@ -66,14 +66,14 @@ extension BrowserWindowController {
             guard let group = try? tree.group(at: path) else { continue }
             state.folders.append(group.name)
             state.folderTabs.append(group.items.compactMap { item in
-                if case .tab(let tab) = item { return tab.title } else { return nil }
+                if case .tab(let tab) = item { return tab.shownTitle } else { return nil }
             })
             state.collapsedFolders.append(group.collapsed)
             state.groupPaths.append(tree.groupNames(along: path.indexes).joined(separator: " > "))
             state.groupCounts.append(group.allTabs.count)
         }
         state.rowLevels = sidebar.shownLevels
-        state.tabTitles = tabs.map(\.title)
+        state.tabTitles = tabs.map(\.shownTitle)
         state.groupRefusal = groupRefusal
     }
 }

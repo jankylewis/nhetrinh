@@ -41,6 +41,7 @@ extension BrowserWindowController: NSMenuItemValidation {
             return
         }
         let tab = Tab(url: closed.url, title: closed.title)
+        tab.alias = closed.alias
         keepingSelection {  // where it was in the tree (P7-FIX-1, P1); a tab closed before P7: by flat index
             guard let path = closed.path else { return tree.insert(tab, atFlat: min(max(0, closed.index), tabs.count)) }
             tree.reinsert(tab, at: path, groups: closed.groups)

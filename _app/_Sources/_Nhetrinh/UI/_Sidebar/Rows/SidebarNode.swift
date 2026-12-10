@@ -25,6 +25,8 @@ enum SidebarAction: Equatable {
     /// New Group from Selected Tab: the tab at the path goes into a new group in its place.
     case groupTab(TabPath)
     case rename(TabPath)
+    /// Rename Tab… on the tab with this flat index (NT-FEAT-065).
+    case renameTab(flat: Int)
     case setCollapsed(TabPath, Bool)
     case ungroup(TabPath)
     case closeGroup(TabPath)

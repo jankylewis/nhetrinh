@@ -12,7 +12,7 @@ extension BrowserWindowController {
             items.map { item in
                 switch item {
                 case .tab(let tab):
-                    return .tab(SidebarView.Row(title: tab.title, loaded: tab.isLoaded, icon: tab.icon,
+                    return .tab(SidebarView.Row(title: tab.shownTitle, loaded: tab.isLoaded, icon: tab.icon,
                                                 url: tab.url?.absoluteString))
                 case .folder(let group):
                     let inside = group.allTabs
@@ -48,6 +48,7 @@ extension BrowserWindowController {
             askName("Rename Group", button: "Rename", name: name, unless: { _ = try $0.group(at: path) }) { name in
                 { try $0.rename(group: path, to: name) }
             }
+        case .renameTab(let flat): askTabName(flat)
         case .setCollapsed(let path, let collapsed): change { try $0.setCollapsed(collapsed, group: path) }
         case .ungroup(let path): change { try $0.ungroup(at: path) }
         case .closeGroup(let path): askToCloseGroup(at: path)
@@ -97,16 +98,37 @@ extension BrowserWindowController {
                          made: @escaping (String) -> (inout Tree<Tab>) throws -> Void) {
         var copy = tree
         if let failure = refusal({ try check(&copy) }) { return showRefusal(failure) }
+        askText(title, info: "Name of the group", button: button, text: name) { [weak self] name in
+            self?.change(made(name))
+        }
+    }
+
+    /// Rename Tab… (NT-FEAT-065): the tab's own name, shown instead of the page's title and saved with the
+    /// session; an empty name gives the page's title back.
+    private func askTabName(_ flat: Int) {
+        guard tabs.indices.contains(flat) else { return }
+        let tab = tabs[flat]
+        askText("Rename Tab", info: "Name of the tab; leave it empty for the page's title", button: "Rename",
+                text: tab.shownTitle) { [weak self] name in
+            tab.alias = SessionTab.alias(from: name)
+            self?.refreshChrome()
+            self?.sessionChanged()
+        }
+    }
+
+    /// A sheet with one text field: `done` gets the text when `button` is pressed; Cancel does nothing.
+    private func askText(_ title: String, info: String, button: String, text: String,
+                         done: @escaping (String) -> Void) {
         let alert = NSAlert()
         alert.messageText = title
-        alert.informativeText = "Name of the group"
+        alert.informativeText = info
         alert.addButton(withTitle: button)
         alert.addButton(withTitle: "Cancel")
-        let field = NSTextField(string: name)
+        let field = NSTextField(string: text)
         field.frame = NSRect(x: 0, y: 0, width: 240, height: 24)
         AppFont.apply(to: [field])
         alert.accessoryView = field
         alert.window.initialFirstResponder = field
-        ask(alert, for: nil) { [weak self] pressed in if pressed == 0 { self?.change(made(field.stringValue)) } }
+        ask(alert, for: nil) { pressed in if pressed == 0 { done(field.stringValue) } }
     }
 }

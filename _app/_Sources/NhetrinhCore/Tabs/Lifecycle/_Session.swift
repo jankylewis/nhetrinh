@@ -2,14 +2,24 @@ import Foundation
 
 // P1 (hubs/product/plan/M1_DAILY_DRIVER.md): what survives a quit. Read and written by SessionStore.
 
-/// One tab as it is saved: where it was, and what it was called.
+/// One tab as it is saved: where it was, what it was called, and the name the user gave it (NT-FEAT-065).
 public struct SessionTab: Codable, Equatable, Sendable {
     public var url: URL
     public var title: String
+    /// The user's own name for the tab, shown instead of the page's title; nil: the title. Left out of the
+    /// file when nil, so older files and older builds read the same.
+    public var alias: String?
 
-    public init(url: URL, title: String) {
+    public init(url: URL, title: String, alias: String? = nil) {
         self.url = url
         self.title = title
+        self.alias = alias
+    }
+
+    /// The name typed in Rename Tab…, trimmed; nil (the page's title again) when it is empty.
+    public static func alias(from typed: String) -> String? {
+        let name = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? nil : name
     }
 }
 
