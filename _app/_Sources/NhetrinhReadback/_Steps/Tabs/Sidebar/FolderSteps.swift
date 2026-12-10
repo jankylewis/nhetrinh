@@ -13,6 +13,7 @@ enum FolderSteps {
              run: collapseStays),
         Step(id: "R42", name: "Delete Folder: its 2 tabs are back at the root", run: deleteKeepsTabs),
         Step(id: "R43", name: "a version 1 session: every tab is back, the file kept once", run: VersionOneStep.run),
+        Step(id: "R44", name: "Rename Tab…, typed Reviews: the row shows it, a relaunch keeps it", run: renameTab),
     ]
 
     static let name = "work"
@@ -72,6 +73,23 @@ enum FolderSteps {
         let state = try until(app, "no folder after Delete Folder") { $0.folders.isEmpty }
         try expect(state.rows == titles(1...3), "after Delete Folder the rows are \(state.rows)")
         return "Delete Folder: no folder; rows \(state.rows): its 2 tabs at the root, none closed"
+    }
+
+    /// NT-FEAT-044: a tab's row menu > Rename Tab…, a name typed, Rename; then a quit and a launch.
+    static func renameTab(_ app: AppSession) throws -> String {
+        try ToolSteps.fresh(app)
+        try LifecycleSteps.openThree(app)
+        try app.act(.rowMenu(row: 1, item: "Rename Tab…"), "row 2's menu > Rename Tab…")
+        try expect(waitUntil(5) { (try? app.state().sheetKind) == "alert" }, "Rename Tab… showed no sheet in 5 s")
+        try app.act(.sheetField(index: 0, text: "Reviews"), "the sheet's name field: Reviews")
+        try app.act(.sheetButton("Rename"), "the sheet's Rename")
+        let rows = [titles(1...1)[0], "Reviews", titles(3...3)[0]]
+        _ = try until(app, "row 2 named Reviews") { $0.rows == rows }
+        try app.act(.menu(["nhetrinh", "Quit nhetrinh"]), "nhetrinh > Quit nhetrinh")
+        try expect(app.waitForEnd(10), "nhetrinh > Quit nhetrinh: the app still runs after 10 s")
+        try app.launch(probe: true)
+        let after = try until(app, "Reviews after a launch") { $0.rows == rows }
+        return "row 2's menu > Rename Tab…, typed Reviews, Rename: rows \(rows); quit and launch: rows \(after.rows)"
     }
 
     /// The state once `done` holds (10 s at most), else FAIL with the last state seen.

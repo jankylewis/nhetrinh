@@ -71,6 +71,24 @@ struct FoldersTests {
         #expect(state(browser).folderTabs == folderTabs && browser.tabs[browser.selected].title == "t1")
     }
 
+    /// Rename Tab… (a tab's row menu, NT-FEAT-044): the row shows the typed name, a page title does not
+    /// replace it, a relaunch keeps it; an empty name gives the page's title back.
+    @Test(arguments: [("Reviews", "Reviews"), ("   ", "t2")])
+    func renameTabNamesItsRow(typed: String, shown: String) async {
+        let browser = browser()
+        #expect(browser.probeAnswer(.rowMenu(row: 2, item: SidebarView.renameTab), menu: nil) == .done)
+        #expect(browser.probeAnswer(.sheetField(index: 0, text: typed), menu: nil) == .done)
+        #expect(browser.probeAnswer(.sheetButton("Rename"), menu: nil) == .done)
+        await pressed(browser)
+        browser.tabs[1].title = "a new page title"
+        browser.refreshChrome()
+        let expected = shown == "t2" ? "a new page title" : shown
+        #expect(state(browser).folderTabs == [[expected, "t3"]])
+        let restored = BrowserWindowController()
+        restored.restore(browser.currentSession)
+        #expect(state(restored).folderTabs == [[expected, "t3"]])
+    }
+
     /// A drag: onto the folder's row (its end), between its tabs; a folder onto a folder is refused.
     @Test func dropsIntoAFolder() throws {
         let browser = browser()

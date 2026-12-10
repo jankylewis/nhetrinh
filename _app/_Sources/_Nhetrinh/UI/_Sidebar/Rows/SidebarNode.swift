@@ -12,6 +12,8 @@ enum SidebarItem {
 enum SidebarAction: Equatable {
     case newFolder(at: Int)
     case rename(folder: Int)
+    /// Rename Tab… on the tab with this flat index (NT-FEAT-044).
+    case renameTab(flat: Int)
     case setCollapsed(folder: Int, Bool)
     case delete(folder: Int)
     /// The item at `from` dropped into the folder `folder` (nil: the root) at `index` (nil: its end).

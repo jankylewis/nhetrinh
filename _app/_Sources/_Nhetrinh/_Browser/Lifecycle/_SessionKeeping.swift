@@ -26,7 +26,11 @@ extension BrowserWindowController {
 
     /// Show `session`: every tab as a row, in its folder (P7), only the selected one loaded.
     func restore(_ session: TreeSession) {
-        tree = session.tree.compactMapTabs { Tab(url: $0.url, title: $0.title) }
+        tree = session.tree.compactMapTabs { saved in
+            let tab = Tab(url: saved.url, title: saved.title)
+            tab.alias = saved.alias
+            return tab
+        }
         if tabs.isEmpty { tabs = [Tab(url: nil)] }
         sidebarWidth = session.sidebarWidth
         if let side = split.splitViewItems.first {
@@ -50,7 +54,7 @@ extension BrowserWindowController {
         let collapsed = split.splitViewItems.first?.isCollapsed ?? false
         if !collapsed, sidebar.frame.width >= 100 { sidebarWidth = Double(sidebar.frame.width) }
         return TreeSession.capture(tree, selected: selected, sidebarWidth: sidebarWidth, collapsed: collapsed) { tab in
-            tab.url.map { SessionTab(url: $0, title: tab.title) }
+            tab.url.map { SessionTab(url: $0, title: tab.title, alias: tab.alias) }
         }
     }
 

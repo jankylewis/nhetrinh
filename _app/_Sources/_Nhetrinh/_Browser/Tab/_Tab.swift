@@ -7,6 +7,8 @@ import WebKit
 final class Tab {
     var url: URL?
     var title: String
+    /// The user's own name (Rename Tab…, NT-FEAT-044); nil shows the page's title.
+    var alias: String?
     /// The site's icon (P2), 16 pt; nil until the page has finished and its icon was found.
     var icon: NSImage?
     var webView: WKWebView?
@@ -21,6 +23,9 @@ final class Tab {
     }
 
     var isLoaded: Bool { webView != nil }
+
+    /// What the sidebar and the window show: the user's name, else the page's title.
+    var shownTitle: String { alias ?? title }
 
     func unload() {
         guard let webView else { return }
