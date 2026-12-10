@@ -1,12 +1,14 @@
 import AppKit
 import NhetrinhCore
 
-/// A row's menu (P7). A tab's: Close Tab, Move to Folder (each other folder), Move Out of Folder. A
-/// folder's: Rename Folder…, Collapse / Expand Folder, Delete Folder (its tabs stay, at the root). Both:
-/// New Folder…, after the row's root item. The readback presses these as a user does (no drag, D18).
+/// A row's menu (P7). A tab's: Rename Tab… (NT-FEAT-044), Close Tab, Move to Folder (each other folder),
+/// Move Out of Folder. A folder's: Rename Folder…, Collapse / Expand Folder, Delete Folder (its tabs stay,
+/// at the root). Both: New Folder…, after the row's root item. The readback presses these as a user does
+/// (no drag, D18).
 extension SidebarView {
     static let newFolder = "New Folder…"
     static let moveToFolder = "Move to Folder"
+    static let renameTab = "Rename Tab…"
 
     func menu(forRow row: Int) -> NSMenu? {
         guard let node = node(atRow: row) else { return nil }
@@ -28,7 +30,10 @@ extension SidebarView {
     }
 
     private func tabItems(_ node: SidebarNode) -> [NSMenuItem] {
-        var items: [NSMenuItem] = [actionItem("Close Tab") { [weak self] in node.flat.map { self?.onClose?($0) } }]
+        var items: [NSMenuItem] = [
+            actionItem(Self.renameTab) { [weak self] in node.flat.map { self?.onAction?(.renameTab(flat: $0)) } },
+            actionItem("Close Tab") { [weak self] in node.flat.map { self?.onClose?($0) } },
+        ]
         let from = node.path
         let folders = nodes.filter { $0.isFolder && $0.path.item != (from.tab == nil ? -1 : from.item) }
         if !folders.isEmpty {

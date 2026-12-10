@@ -8,7 +8,7 @@ extension BrowserWindowController {
     var sidebarItems: [SidebarItem] {
         let chosen = tabs.indices.contains(selected) ? tabs[selected] : nil
         func row(_ tab: Tab) -> SidebarView.Row {
-            SidebarView.Row(title: tab.title, loaded: tab.isLoaded, icon: tab.icon)
+            SidebarView.Row(title: tab.shownTitle, loaded: tab.isLoaded, icon: tab.icon)
         }
         return tree.items.map { item in
             switch item {
@@ -31,13 +31,22 @@ extension BrowserWindowController {
     func sidebarAction(_ action: SidebarAction) {
         switch action {
         case .newFolder(let index):
-            askFolderName("New Folder", button: "Create", name: "") { [weak self] name in
+            askName("New Folder", info: Self.folderInfo, button: "Create", name: "") { [weak self] name in
                 self?.change { try $0.addFolder(named: name, at: index) }
             }
         case .rename(let index):
             let name = (try? tree.folder(at: index).name) ?? ""
-            askFolderName("Rename Folder", button: "Rename", name: name) { [weak self] name in
+            askName("Rename Folder", info: Self.folderInfo, button: "Rename", name: name) { [weak self] name in
                 self?.change { try $0.rename(folder: index, to: name) }
+            }
+        case .renameTab(let flat):
+            guard tabs.indices.contains(flat) else { return }
+            let tab = tabs[flat]
+            askName("Rename Tab", info: "Name of the tab; leave it empty for the page's title", button: "Rename",
+                    name: tab.shownTitle) { [weak self] name in
+                tab.alias = SessionTab.alias(from: name)
+                self?.refreshChrome()
+                self?.sessionChanged()
             }
         case .setCollapsed(let index, let collapsed): change { try $0.setCollapsed(collapsed, folder: index) }
         case .delete(let index): change { try $0.deleteFolder(at: index) }
@@ -63,11 +72,14 @@ extension BrowserWindowController {
         refreshChrome()
     }
 
+    private static let folderInfo = "Name of the folder"
+
     /// A sheet with a name field: `done` gets the name when `button` is pressed; Cancel does nothing.
-    private func askFolderName(_ title: String, button: String, name: String, done: @escaping (String) -> Void) {
+    private func askName(_ title: String, info: String, button: String, name: String,
+                         done: @escaping (String) -> Void) {
         let alert = NSAlert()
         alert.messageText = title
-        alert.informativeText = "Name of the folder"
+        alert.informativeText = info
         alert.addButton(withTitle: button)
         alert.addButton(withTitle: "Cancel")
         let field = NSTextField(string: name)
@@ -82,7 +94,7 @@ extension BrowserWindowController {
         for item in tree.items {
             guard case .folder(let folder) = item else { continue }
             state.folders.append(folder.name)
-            state.folderTabs.append(folder.tabs.map(\.title))
+            state.folderTabs.append(folder.tabs.map(\.shownTitle))
             state.collapsedFolders.append(folder.collapsed)
         }
     }

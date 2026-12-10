@@ -10,6 +10,8 @@ public struct ClosedTab: Equatable, Sendable {
     /// P7: where it was in the tree, and the name of its folder (nil: a root tab), for `Tree.reinsert`.
     public let path: TabPath?
     public let folder: String?
+    /// The user's own name for the tab (NT-FEAT-044), given back on reopen.
+    public var alias: String?
 
     public init(url: URL, title: String, index: Int, path: TabPath? = nil, folder: String? = nil) {
         self.url = url
