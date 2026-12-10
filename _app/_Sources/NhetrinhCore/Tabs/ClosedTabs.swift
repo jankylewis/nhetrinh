@@ -11,6 +11,8 @@ public struct ClosedTab: Equatable, Sendable {
     /// tab), for `Tree.reinsert`.
     public let path: TabPath?
     public let groups: [String]
+    /// The user's own name for the tab (NT-FEAT-065), given back on reopen.
+    public var alias: String?
 
     public init(url: URL, title: String, index: Int, path: TabPath? = nil, groups: [String] = []) {
         self.url = url

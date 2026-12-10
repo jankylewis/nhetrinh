@@ -145,6 +145,6 @@ final class BrowserWindowController: NSWindowController {
                        canForward: tab.webView?.canGoForward ?? false)
         refreshLoading()
         toolbar.showZoom(Zoom.badge(Double(tab.webView?.pageZoom ?? 1)))
-        window?.title = tab.title
+        window?.title = tab.shownTitle
     }
 }

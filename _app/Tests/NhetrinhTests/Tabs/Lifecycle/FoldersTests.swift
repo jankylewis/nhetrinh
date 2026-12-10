@@ -121,4 +121,24 @@ struct FoldersTests {
         #expect(state(browser).folders == ["work"] && state(browser).folderTabs == [["t2", "t3"]])
         #expect(browser.tabs.count == 5 && browser.selected == 4)
     }
+
+    /// Rename Tab… (NT-FEAT-065): the row shows the typed name, a new page title does not replace it, a
+    /// quit and launch and Reopen Closed Tab keep it; an empty name gives the page's title back.
+    @Test(arguments: [("Reviews", "Reviews"), ("   ", "a new page title")])
+    func renameTabNamesItsRow(typed: String, shown: String) async {
+        let browser = browser()
+        #expect(browser.probeAnswer(.rowMenu(row: 2, item: SidebarView.renameTab), menu: nil) == .done)
+        #expect(browser.probeAnswer(.sheetField(index: 0, text: typed), menu: nil) == .done)
+        #expect(browser.probeAnswer(.sheetButton("Rename"), menu: nil) == .done)
+        await pressed(browser)
+        browser.tabs[1].title = "a new page title"
+        browser.refreshChrome()
+        #expect(state(browser).folderTabs == [[shown, "t3"]] && state(browser).rows[2] == shown)
+        let restored = BrowserWindowController()
+        restored.restore(browser.currentSession)
+        #expect(state(restored).folderTabs == [[shown, "t3"]])
+        restored.close(at: 1)
+        restored.reopenClosedTab(nil)
+        #expect(state(restored).folderTabs == [[shown, "t3"]])
+    }
 }

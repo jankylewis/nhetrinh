@@ -106,7 +106,9 @@ extension BrowserWindowController {
         let path = tree.path(ofFlat: index)
         let groups = path.map { tree.groupNames(along: $0.parent) } ?? []
         if let url = tab.url {  // its place in the tree, for Reopen Closed Tab (P7-FIX-1, P1; nested: P8-GROUPS-1)
-            closedTabs.push(ClosedTab(url: url, title: tab.title, index: index, path: path, groups: groups))
+            var closed = ClosedTab(url: url, title: tab.title, index: index, path: path, groups: groups)
+            closed.alias = tab.alias
+            closedTabs.push(closed)
         }
         tree.removeTab(atFlat: index)  // its groups stay, even empty (P7)
         if let slot = backgroundSlot, index < slot { backgroundSlot = slot - 1 }  // NT-UIX-003
