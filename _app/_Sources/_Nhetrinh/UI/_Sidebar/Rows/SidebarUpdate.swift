@@ -22,6 +22,13 @@ extension SidebarView {
         updating = false
     }
 
+    /// Open and close the groups as the tree has them (after a drag).
+    func showTreeExpansion() {
+        updating = true
+        expand(nodes)
+        updating = false
+    }
+
     /// Each group as the tree has it, top down: a collapsed group's groups are set when it opens.
     private func expand(_ nodes: [SidebarNode]) {
         for node in nodes where node.isGroup {

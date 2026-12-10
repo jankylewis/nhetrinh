@@ -34,6 +34,8 @@ final class SidebarView: NSView, NSOutlineViewDataSource, NSOutlineViewDelegate 
     let downloads = DownloadsBar()
     /// True while `update` sets the outline: its own expand and select calls are not the user's.
     var updating = false
+    /// True while a row is dragged: a closed group stays closed (NT-BUG-036).
+    var dragging = false
     /// How many times the whole outline was reloaded (R-11: only when the tree's shape changed).
     var reloads = 0
     private lazy var newTab = makeNewTabButton()

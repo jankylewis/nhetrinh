@@ -42,12 +42,17 @@ extension SidebarView {
         onSelect?(flat)
     }
 
+    /// During a drag the outline would open a closed group under the pointer (spring-loading): refused, so
+    /// the gap below a closed group stays "after it" (NT-BUG-036). The tree's own state is always applied.
+    func outlineView(_ outlineView: NSOutlineView, shouldExpandItem item: Any) -> Bool { updating || !dragging }
+
     func outlineViewItemDidExpand(_ notification: Notification) { folderToggled(notification, collapsed: false) }
     func outlineViewItemDidCollapse(_ notification: Notification) { folderToggled(notification, collapsed: true) }
 
     /// The disclosure triangle, clicked: the tree keeps the state (it is saved, P7).
     private func folderToggled(_ notification: Notification, collapsed: Bool) {
-        guard !updating, let node = notification.userInfo?["NSObject"] as? SidebarNode, node.isGroup else { return }
+        guard !updating, !dragging, let node = notification.userInfo?["NSObject"] as? SidebarNode, node.isGroup
+        else { return }
         onAction?(.setCollapsed(node.path, collapsed))
     }
 
@@ -75,6 +80,18 @@ extension SidebarView {
         return pasteboard
     }
 
+    func outlineView(_ outlineView: NSOutlineView, draggingSession session: NSDraggingSession,
+                     willBeginAt screenPoint: NSPoint, forItems draggedItems: [Any]) {
+        dragging = true
+    }
+
+    /// The drag is over: the groups are shown as the tree has them again.
+    func outlineView(_ outlineView: NSOutlineView, draggingSession session: NSDraggingSession,
+                     endedAt screenPoint: NSPoint, operation: NSDragOperation) {
+        dragging = false
+        showTreeExpansion()
+    }
+
     func outlineView(_ outlineView: NSOutlineView, validateDrop info: NSDraggingInfo, proposedItem item: Any?,
                      proposedChildIndex index: Int) -> NSDragOperation {
         guard (info.draggingSource as? NSOutlineView) === table, let from = Self.dragged(info),
@@ -100,8 +117,8 @@ extension SidebarView {
     private func dropTarget(_ from: TabPath, onto node: SidebarNode?, at index: Int) -> (into: [Int], at: Int?)? {
         let place = index == NSOutlineViewDropOnItemIndex ? nil : index
         guard node?.isGroup ?? true else { return nil }
-        let into = node?.path.indexes ?? []
-        return moveRefusal?(from, into, place) == nil ? (into, place) : nil
+        let target = node.map { $0.path.dropPlace(collapsed: $0.collapsed, at: place) } ?? (into: [], at: place)
+        return moveRefusal?(from, target.into, target.at) == nil ? target : nil
     }
 
     private static func dragged(_ info: NSDraggingInfo) -> TabPath? {
